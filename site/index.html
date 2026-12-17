@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111827">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>RotationLog — Clinical learning logbook</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#647084;--line:#e5e9f0;--blue:#4058d8;--bg:#f5f7fb;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#111827;color:#fff;padding:16px max(18px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#4058d8}
+header small{color:#bcc5d5;font-size:12px}main{max-width:1100px;margin:auto;padding:28px 18px 48px}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.15;letter-spacing:-.04em;margin:0 0 6px}.lead{margin:0 0 22px;color:var(--muted)}
+.notice{background:#fff8e6;border:1px solid #f2dfad;color:#6b4c0c;padding:13px 15px;border-radius:13px;font-size:12px;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.stat,.panel,.entry{background:var(--white);border:1px solid var(--line);border-radius:15px}.stat{padding:15px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:27px;display:block;margin-top:4px}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.panel{padding:18px}.panel h2{font-size:16px;margin:0 0 14px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-size:12px;font-weight:700;color:#4a566c}input,select,textarea{font:inherit;font-size:14px;border:1px solid #d9dfeb;border-radius:9px;padding:10px;background:white;color:var(--ink);min-width:0}textarea{min-height:88px;resize:vertical}
+button{border:0;border-radius:10px;padding:10px 13px;background:#eef1ff;color:#3348b8;font:700 13px system-ui;cursor:pointer}button.primary{background:var(--blue);color:white}button.dark{background:#263246;color:white}button.ghost{background:white;border:1px solid var(--line);color:#344055}button.danger{background:#fff0f0;color:#a52e37}.actions{display:flex;gap:8px;flex-wrap:wrap}.form-actions{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px}.toolbar input{flex:1;min-width:0}.list{display:grid;gap:10px}.entry{padding:13px}.entry-head{display:flex;justify-content:space-between;gap:10px}.entry h3{font-size:14px;margin:0 0 4px}.meta{color:var(--muted);font-size:11px}.notes{white-space:pre-wrap;font-size:12px;color:#46536a;margin:8px 0 0}.entry-actions{display:flex;gap:5px;margin-top:10px}.empty{border:1px dashed #cbd2df;border-radius:13px;padding:28px;text-align:center;color:var(--muted);font-size:13px}
+footer{max-width:1100px;margin:auto;padding:0 18px 30px;color:#8590a3;font-size:11px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}header small{display:none}}@media(max-width:430px){main{padding:22px 12px 36px}.panel{padding:14px}.stats{gap:8px}.stat{padding:12px}form{grid-template-columns:1fr}.field.full,.form-actions{grid-column:1}}
+@media print{header,.notice,.form-panel,.toolbar,.entry-actions,footer{display:none!important}main{padding:0}.layout{display:block}.panel{border:0;padding:0}.entry{break-inside:avoid}.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="mark">R</span>RotationLog</div><small>A private logbook for clinical learning</small></header>
+<main>
+<h1>Your clinical learning,<br>organised.</h1><p class="lead">Record placements, procedures and reflections in one simple workspace.</p>
+<div class="notice"><b>Privacy first:</b> Never enter patient names, hospital numbers, dates of birth, phone numbers, photographs or other identifying information. This is a personal learning organiser—not an official college logbook, clinical record or supervisor sign-off system.</div>
+<section class="stats"><div class="stat"><span>Entries logged</span><strong id="sEntries">0</strong></div><div class="stat"><span>Rotations</span><strong id="sRotations">0</strong></div><div class="stat"><span>Performed under supervision</span><strong id="sPerformed">0</strong></div><div class="stat"><span>This month</span><strong id="sMonth">0</strong></div></section>
+<div class="layout">
+<section class="panel form-panel"><h2 id="formTitle">Add a learning activity</h2>
+<form id="entryForm">
+<div class="field"><label for="date">Date *</label><input id="date" type="date" required></div>
+<div class="field"><label for="rotation">Rotation / department *</label><input id="rotation" list="rotations" placeholder="e.g. CT, USG, ICU" maxlength="60" required><datalist id="rotations"><option>General X-ray</option><option>CT</option><option>MRI</option><option>Ultrasound</option><option>Fluoroscopy</option><option>Radiotherapy</option><option>Laboratory</option><option>Operation Theatre</option></datalist></div>
+<div class="field"><label for="type">Activity type</label><select id="type"><option>Procedure</option><option>Case observation</option><option>Patient preparation</option><option>Equipment / quality control</option><option>Teaching / seminar</option><option>Reflection</option><option>Other</option></select></div>
+<div class="field"><label for="role">Your involvement *</label><select id="role" required><option>Observed</option><option>Assisted</option><option>Performed under supervision</option><option>Discussed</option></select></div>
+<div class="field full"><label for="title">Activity / case title *</label><input id="title" maxlength="100" placeholder="e.g. Chest X-ray — PA projection" required></div>
+<div class="field full"><label for="notes">What did you learn? (optional)</label><textarea id="notes" maxlength="1200" placeholder="Key steps, equipment, positioning, safety checks or learning points…"></textarea></div>
+<div class="form-actions"><button class="primary" type="submit" id="saveBtn">Save entry</button><button class="ghost" type="button" id="cancelBtn" hidden>Cancel edit</button></div>
+</form></section>
+<section class="panel"><h2>Clinical activity</h2><div class="toolbar"><input id="search" type="search" placeholder="Search entries…"><button class="ghost" id="printBtn" type="button">Print / PDF</button></div>
+<div class="actions" style="margin-bottom:12px"><button class="ghost" id="csvBtn" type="button">Export CSV</button><button class="ghost" id="backupBtn" type="button">Backup JSON</button><button class="ghost" id="restoreBtn" type="button">Restore JSON</button><input id="restoreFile" type="file" accept="application/json,.json" hidden></div>
+<div class="list" id="entries"></div></section>
+</div>
+</main>
+<footer>RotationLog · Early access MVP · Data stays in this browser on this device. Back up before clearing browser data or changing devices.</footer>
+<script>
+(()=>{'use strict';
+const KEY='rotationlog.entries.v1';let entries=[];let editing=null;
+const $=id=>document.getElementById(id);
+const fields=['date','rotation','type','role','title','notes'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');entries=Array.isArray(v)?v.filter(x=>x&&x.id):[]}catch{entries=[]}}
+function save(){localStorage.setItem(KEY,JSON.stringify(entries))}
+function reset(){editing=null;$('entryForm').reset();$('date').value=new Date().toISOString().slice(0,10);$('formTitle').textContent='Add a learning activity';$('saveBtn').textContent='Save entry';$('cancelBtn').hidden=true}
+function render(){const q=$('search').value.trim().toLowerCase();const list=[...entries].sort((a,b)=>b.date.localeCompare(a.date));$('sEntries').textContent=entries.length;$('sRotations').textContent=new Set(entries.map(x=>x.rotation.toLowerCase())).size;$('sPerformed').textContent=entries.filter(x=>x.role==='Performed under supervision').length;const m=new Date().toISOString().slice(0,7);$('sMonth').textContent=entries.filter(x=>x.date.startsWith(m)).length;
+const shown=list.filter(x=>[x.rotation,x.type,x.role,x.title,x.notes].join(' ').toLowerCase().includes(q));$('entries').innerHTML=shown.length?shown.map(x=>'<article class="entry"><div class="entry-head"><div><h3>'+esc(x.title)+'</h3><div class="meta">'+esc(x.date)+' · '+esc(x.rotation)+' · '+esc(x.type)+' · '+esc(x.role)+'</div></div></div>'+(x.notes?'<p class="notes">'+esc(x.notes)+'</p>':'')+'<div class="entry-actions"><button class="ghost" data-edit="'+esc(x.id)+'">Edit</button><button class="danger" data-delete="'+esc(x.id)+'">Delete</button></div></article>').join(''):'<div class="empty">'+(q?'No matching entries.':'No entries yet. Add your first learning activity.')+'</div>'}
+$('entryForm').addEventListener('submit',e=>{e.preventDefault();const item={};fields.forEach(k=>item[k]=$(k).value.trim());if(!item.date||!item.rotation||!item.title)return;if(editing){const i=entries.findIndex(x=>x.id===editing);if(i>=0)entries[i]={...entries[i],...item}}else entries.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),...item,createdAt:new Date().toISOString()});save();reset();render()});
+$('cancelBtn').onclick=reset;$('search').oninput=render;
+$('entries').addEventListener('click',e=>{const edit=e.target.closest('[data-edit]')?.dataset.edit;const del=e.target.closest('[data-delete]')?.dataset.delete;if(edit){const x=entries.find(v=>v.id===edit);if(!x)return;editing=edit;fields.forEach(k=>$(k).value=x[k]||'');$('formTitle').textContent='Edit learning activity';$('saveBtn').textContent='Update entry';$('cancelBtn').hidden=false;window.scrollTo({top:0,behavior:'smooth'})}if(del&&confirm('Delete this entry?')){entries=entries.filter(v=>v.id!==del);save();render()}});
+function download(name,data,type){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('csvBtn').onclick=()=>{const cols=['date','rotation','type','role','title','notes'];const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';download('rotationlog-entries.csv',[cols.join(','),...entries.map(x=>cols.map(k=>cell(x[k])).join(','))].join('\n'),'text/csv;charset=utf-8')};
+$('backupBtn').onclick=()=>download('rotationlog-backup.json',JSON.stringify({version:1,exportedAt:new Date().toISOString(),entries},null,2),'application/json');
+$('restoreBtn').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text()),incoming=Array.isArray(d)?d:d.entries;if(!Array.isArray(incoming)||!incoming.every(x=>x&&x.id&&x.date&&x.rotation&&x.title))throw Error();if(confirm('Restore '+incoming.length+' entries? This replaces the entries currently stored on this device.')){entries=incoming;save();render()}}catch{alert('That backup file could not be read.')}e.target.value=''};
+$('printBtn').onclick=()=>window.print();reset();load();render();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+})();
+</script>
+</body></html>
